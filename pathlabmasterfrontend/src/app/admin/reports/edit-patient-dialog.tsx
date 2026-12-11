@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { FiX } from "react-icons/fi";
 import { AgeFields } from "@/app/admin/patients/create/age-fields";
 import { DoctorSelector, type DoctorOption } from "@/app/admin/patients/doctor-selector";
+import { PATIENT_PREFIXES, genderForPrefix } from "@/app/admin/patients/prefix-gender-fields";
 import { updatePatientClient } from "@/app/actions";
 import {
   API_ENDPOINTS,
@@ -63,6 +64,7 @@ export function EditPatientDialog({ patientId, labId, labName, currentUserId, on
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [gender, setGender] = useState("");
 
   useEffect(() => {
     async function load() {
@@ -86,6 +88,9 @@ export function EditPatientDialog({ patientId, labId, labName, currentUserId, on
         const doctorData = Array.isArray(doctorPayload) ? doctorPayload : doctorPayload.data ?? [];
 
         setPatient(patientData);
+        setGender(patientData?.prefix
+          ? genderForPrefix(patientData.prefix)
+          : "Male");
         setDoctors(doctorData);
       } catch {
         setError("Failed to load patient data.");
@@ -187,11 +192,16 @@ export function EditPatientDialog({ patientId, labId, labName, currentUserId, on
                 {/* Prefix */}
                 <label>
                   <span className={labelCls}>Prefix <span className="text-red-500">*</span></span>
-                  <select name="prefix" defaultValue={patient.prefix ?? "Mr."} required className={inputCls}>
-                    <option>Mr.</option>
-                    <option>Ms.</option>
-                    <option>Mrs.</option>
-                    <option>Dr.</option>
+                  <select
+                    name="prefix"
+                    defaultValue={patient.prefix ?? "Mr."}
+                    onChange={(event) => setGender(genderForPrefix(event.target.value))}
+                    required
+                    className={inputCls}
+                  >
+                    {PATIENT_PREFIXES.map((prefix) => (
+                      <option key={prefix}>{prefix}</option>
+                    ))}
                   </select>
                 </label>
 
@@ -214,7 +224,7 @@ export function EditPatientDialog({ patientId, labId, labName, currentUserId, on
                 {/* Gender */}
                 <label>
                   <span className={labelCls}>Gender <span className="text-red-500">*</span></span>
-                  <select name="gender" defaultValue={patient.gender ?? ""} required className={inputCls}>
+                  <select name="gender" value={gender} onChange={(event) => setGender(event.target.value)} required className={inputCls}>
                     <option value="">Select gender</option>
                     <option>Male</option>
                     <option>Female</option>

@@ -21,8 +21,28 @@ type FieldProps = {
 
 const PrefixGenderContext = createContext<PrefixGenderContextValue | null>(null);
 
-function genderForPrefix(prefix: string) {
-  return prefix === "Mr." ? "Male" : "Female";
+export const PATIENT_PREFIXES = [
+  "Mr.",
+  "Mrs.",
+  "Ms.",
+  "Miss.",
+  "Dr.",
+  "Dr.Mrs.",
+  "Dr.Ms.",
+  "Prof.",
+  "Rev.",
+  "Baby",
+  "Baby of Mrs.",
+  "Smt.",
+  "Master",
+  "Baby of",
+] as const;
+
+export function genderForPrefix(prefix: string) {
+  if (["Mr.", "Master", "Baby"].includes(prefix)) return "Male";
+  if (["Mrs.", "Ms.", "Miss.", "Dr.Mrs.", "Dr.Ms.", "Smt.", "Baby of Mrs."].includes(prefix)) return "Female";
+  if (["Dr.", "Prof.", "Rev.", "Baby of"].includes(prefix)) return "Other";
+  return "";
 }
 
 function usePrefixGender() {
@@ -35,8 +55,11 @@ export function PrefixGenderProvider({
   children,
   initialPrefix,
 }: PrefixGenderProviderProps) {
-  const [prefix, setPrefix] = useState(initialPrefix);
-  const [gender, setGender] = useState(genderForPrefix(initialPrefix));
+  const defaultPrefix = PATIENT_PREFIXES.includes(initialPrefix as (typeof PATIENT_PREFIXES)[number])
+    ? initialPrefix
+    : "Mr.";
+  const [prefix, setPrefix] = useState(defaultPrefix);
+  const [gender, setGender] = useState(genderForPrefix(defaultPrefix));
 
   function updatePrefix(value: string) {
     setPrefix(value);
@@ -65,10 +88,9 @@ export function PrefixField({ inputClassName, labelClassName }: FieldProps) {
         required
         className={inputClassName}
       >
-        <option>Mr.</option>
-        <option>Ms.</option>
-        <option>Mrs.</option>
-        <option>Dr.</option>
+        {PATIENT_PREFIXES.map((prefixOption) => (
+          <option key={prefixOption}>{prefixOption}</option>
+        ))}
       </select>
     </label>
   );
