@@ -80,7 +80,7 @@ export function AdminSidebarNav() {
               />
             </button>
             {settingsExpanded && (
-              <div id="admin-settings-submenu" className="mt-1.5 space-y-1 pl-10">
+              <div id="admin-settings-submenu" className="mt-1.5 space-y-1 pl-10 pb-15">
                 <Link
                   href="/admin/settings/test-charges"
                   aria-current={pathname === "/admin/settings/test-charges" ? "page" : undefined}
