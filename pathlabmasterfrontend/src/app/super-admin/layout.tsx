@@ -20,11 +20,11 @@ export default async function SuperAdminLayout(
           <div className="flex items-center gap-3">
             <Image
               src="/PM2.png"
-              alt="Path Lab logo"
+              alt="Path Lab Master"
               width={130}
               height={30}
               priority
-              className="h-auto w-[130px] object-contain"
+              className="h-auto w-[130px] rounded-lg bg-white object-contain"
             />
           </div>
 

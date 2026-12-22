@@ -19,11 +19,11 @@ export default async function AdminLayout(props: LayoutProps<"/admin">) {
         <>
           <Image
             src="/PM2.png"
-            alt="Path Lab logo"
+            alt="Path Lab Master"
             width={130}
             height={30}
             priority
-            className="w-[130px] object-contain"
+            className="w-[130px] rounded-lg bg-white object-contain"
           />
           <div className="mt-8">
             <AdminSidebarNav />

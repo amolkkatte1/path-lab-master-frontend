@@ -19,7 +19,7 @@ export default async function RegisterPage() {
     >
       <section className="mx-auto max-w-4xl rounded-[22px] bg-white/95 p-5 text-slate-900 shadow-[0_24px_80px_rgba(15,23,42,0.18)] backdrop-blur-sm sm:p-8">
         <div className="flex items-center justify-between gap-3">
-          <Image src="/PM2.png" alt="Path Lab logo" width={132} height={30} priority />
+          <Image src="/PM2.png" alt="Path Lab Master" width={132} height={30} priority />
           <Link href="/" className="text-sm font-semibold text-sky-700 hover:underline">
             Back to login
           </Link>

@@ -44,7 +44,7 @@ export default async function Home(props: PageProps<"/">) {
             <div className="flex justify-center sm:justify-start">
               <Image
                 src="/PM2.png"
-                alt="Path Lab logo"
+                alt="Path Lab Master"
                 width={132}
                 height={30}
                 priority
