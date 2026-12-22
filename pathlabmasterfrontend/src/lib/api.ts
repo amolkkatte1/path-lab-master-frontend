@@ -2,6 +2,7 @@ export const API_BASE_URL = "https://path-lab-master.onrender.com";
 
 export const API_ENDPOINTS = {
   login: `${API_BASE_URL}/user/login`,
+  registerLab: `${API_BASE_URL}/lab/register`,
   users: `${API_BASE_URL}/user/list`,
   createUser: `${API_BASE_URL}/user/create`,
   updateUser: `${API_BASE_URL}/user/update`,

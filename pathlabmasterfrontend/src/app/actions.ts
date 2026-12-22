@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { requiredRegistrationFields } from "@/app/register/required-fields";
 
 import {
   API_BASE_URL,
@@ -638,6 +639,91 @@ export async function deleteUserType(formData: FormData) {
   }
 
   redirect("/super-admin/roles?deleted=1");
+}
+
+export async function registerLab(
+  _previous: { error: string; values: Record<string, string> } | null,
+  formData: FormData,
+) {
+  const value = (name: string) => String(formData.get(name) ?? "").trim();
+  const values = {
+    labName: value("labName"),
+    firstName: value("firstName"),
+    lastName: value("lastName"),
+    personalMobileNumber: value("personalMobileNumber"),
+    workMobileNumber: value("workMobileNumber"),
+    mailId: value("mailId"),
+    address: value("address"),
+    landmark: value("landmark"),
+    city: value("city"),
+    distirct: value("distirct"),
+    state: value("state"),
+    country: value("country"),
+    pincode: value("pincode"),
+    userName: value("userName"),
+  };
+  const password = formData.get("password");
+  for (const name of requiredRegistrationFields) {
+    const field = formData.get(name);
+    if (typeof field !== "string" || !field.trim()) {
+      return { error: "Please complete all required fields.", values };
+    }
+  }
+  if (![values.personalMobileNumber, values.workMobileNumber].every((mobile) => /^[1-9]\d{9}$/.test(mobile))) {
+    return { error: "Enter both mobile numbers using 10 digits without a country code.", values };
+  }
+  if (!/^[1-9]\d{5}$/.test(values.pincode)) {
+    return { error: "Enter a six-digit PIN code.", values };
+  }
+  if (values.mailId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.mailId)) {
+    return { error: "Enter a valid email address or leave it blank.", values };
+  }
+  if (password !== formData.get("confirmPassword")) {
+    return { error: "The passwords do not match. Please enter them again.", values };
+  }
+
+  // Use the Indian calendar date even when the server runs in UTC.
+  const now = new Date(Date.now() + 330 * 60_000);
+  const start = now.toISOString();
+  const timestamp = start.slice(0, 19).replace("T", " ");
+  const end = new Date(now);
+  end.setUTCDate(end.getUTCDate() + 30);
+  const payload = {
+    ...values,
+    labId: start.replace(/\D/g, ""),
+    personalMobileNumber: Number(values.personalMobileNumber),
+    workMobileNumber: Number(values.workMobileNumber),
+    pincode: Number(values.pincode),
+    password,
+    userTypeId: 2,
+    userTypeName: "Administrator",
+    sbuscriptionStartDate: start.slice(0, 10),
+    sbuscriptionEndDate: end.toISOString().slice(0, 10),
+    patientCountAlloted: 100,
+    createdBy: 100,
+    updatedBy: 100,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
+
+  let response: Response;
+  try {
+    response = await fetch(API_ENDPOINTS.registerLab, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: stringifyApiPayload(payload, ["labId"]),
+      cache: "no-store",
+    });
+  } catch {
+    return { error: "Unable to reach the registration service. Please try again.", values };
+  }
+  if (!response.ok) {
+    const error = response.status === 409
+      ? "These details are already registered. Check your details or log in."
+      : "Registration failed. Check your details and try again.";
+    return { error, values };
+  }
+  redirect("/?registered=1");
 }
 
 export async function createLab(formData: FormData) {
