@@ -717,10 +717,19 @@ export async function registerLab(
   } catch {
     return { error: "Unable to reach the registration service. Please try again.", values };
   }
-  if (!response.ok) {
-    const error = response.status === 409
-      ? "These details are already registered. Check your details or log in."
-      : "Registration failed. Check your details and try again.";
+  let registrationResult: { status?: string; message?: string } = {};
+  try {
+    registrationResult = await response.json();
+  } catch {
+    // Some error responses may not include a JSON body.
+  }
+  if (!response.ok || registrationResult.status?.toLowerCase() === "failure") {
+    const backendMessage = registrationResult.message?.trim();
+    const error = backendMessage === "User Name Already Used"
+      ? "This username is already in use. Please choose another username."
+      : response.status === 409
+        ? "These details are already registered. Check your details or log in."
+        : backendMessage || "Registration failed. Check your details and try again.";
     return { error, values };
   }
   redirect("/?registered=1");

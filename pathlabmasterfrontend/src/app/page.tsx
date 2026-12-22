@@ -20,7 +20,7 @@ export default async function Home(props: PageProps<"/">) {
       />
       <div className="absolute inset-0 bg-white/35" />
 
-      <section className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center justify-center gap-8 px-4 py-6 sm:px-8 lg:flex-row lg:justify-between lg:gap-10 lg:px-12">
+      <section className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center justify-start gap-8 px-4 pb-8 pt-18 sm:px-8 lg:flex-row lg:justify-between lg:gap-10 lg:px-12 lg:py-6">
         <div className="order-2 max-w-md rounded-[24px] border border-white/60 bg-white/55 p-6 text-center text-slate-950 shadow-[0_20px_60px_rgba(15,23,42,0.12)] backdrop-blur-md sm:p-8 lg:order-1 lg:text-left">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">
             PathLabMaster
